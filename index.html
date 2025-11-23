@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PRD Generator</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a polished, professional look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .container-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 1024px) {
+            .container-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .input-card, .output-card {
+            background-color: white;
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6; /* Blue */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 lg:p-10">
+
+    <header class="text-center mb-8">
+        <h1 class="text-4xl font-extrabold text-gray-900">AI Product Requirements Document Generator</h1>
+        <p class="text-xl text-gray-500 mt-2">Generate professional PRD drafts instantly using the Gemini API.</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto container-grid">
+
+        <!-- Left Column: Structured Input Form -->
+        <div class="input-card">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 border-b pb-3">1. Define Product Inputs</h2>
+
+            <form id="prd-form" class="space-y-6">
+                
+                <!-- Product Name/Feature -->
+                <div>
+                    <label for="product-name" class="block text-sm font-medium text-gray-700">Product Name / Feature Title</label>
+                    <input type="text" id="product-name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="e.g., 'In-App Voice Recording for Asynchronous Feedback'">
+                </div>
+
+                <!-- Target User -->
+                <div>
+                    <label for="target-user" class="block text-sm font-medium text-gray-700">Target User / Persona</label>
+                    <input type="text" id="target-user" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="e.g., 'Junior Project Managers aged 25-35'">
+                </div>
+
+                <!-- Problem Statement -->
+                <div>
+                    <label for="problem-statement" class="block text-sm font-medium text-gray-700">Problem Statement (The "Why")</label>
+                    <textarea id="problem-statement" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="Clearly describe the pain point we are solving for the user."></textarea>
+                </div>
+                
+                <!-- Success Metric -->
+                <div>
+                    <label for="success-metric" class="block text-sm font-medium text-gray-700">Success Metric (North Star)</label>
+                    <input type="text" id="success-metric" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="e.g., '+20% usage of the voice feedback feature in Q3'">
+                </div>
+
+                <!-- Key Features (Scope) -->
+                <div>
+                    <label for="key-features" class="block text-sm font-medium text-gray-700">Key Features / Scope (Comma Separated)</label>
+                    <textarea id="key-features" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="e.g., Recording button, 30-second limit, playback controls, storage integration"></textarea>
+                </div>
+
+                <!-- Exclusions / Constraints -->
+                <div>
+                    <label for="exclusions" class="block text-sm font-medium text-gray-700">Exclusions / Technical Constraints</label>
+                    <textarea id="exclusions" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" placeholder="e.g., No transcription in MVP. Must be compatible with existing iOS app framework."></textarea>
+                </div>
+
+                <button type="submit" id="generate-button" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    Generate PRD
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Column: PRD Output & Display -->
+        <div class="output-card">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-6 border-b pb-3">2. Generated PRD Draft</h2>
+            
+            <div id="output-area">
+                <div id="loading" class="hidden flex justify-center items-center h-full min-h-64">
+                    <div class="loading-spinner"></div>
+                    <p class="ml-4 text-gray-500">Generating PRD draft...</p>
+                </div>
+
+                <div id="prd-content" class="space-y-6 text-gray-700">
+                    <p class="text-center text-gray-500 italic">Fill out the form and click 'Generate PRD' to see your output here.</p>
+                </div>
+                
+                <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mt-4" role="alert">
+                    <strong class="font-bold">Error:</strong>
+                    <span id="error-text" class="block sm:inline"></span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script type="module">
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+        // Global Firebase variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // State variables
+        const API_KEY = ""; // Managed by the Canvas environment
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`;
+
+        // DOM elements
+        const form = document.getElementById('prd-form');
+        const generateButton = document.getElementById('generate-button');
+        const loadingDiv = document.getElementById('loading');
+        const prdContentDiv = document.getElementById('prd-content');
+        const errorDiv = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        // --- Firebase Initialization (Required for persistence in this environment) ---
+        let auth;
+
+        if (firebaseConfig) {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            
+            async function authenticate() {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        console.log("Firebase signed in with custom token.");
+                    } else {
+                        await signInAnonymously(auth);
+                        console.log("Firebase signed in anonymously.");
+                    }
+                } catch (error) {
+                    console.error("Firebase authentication error:", error);
+                }
+            }
+            authenticate();
+        } else {
+            console.warn("Firebase config not available. Proceeding without persistence features.");
+        }
+        // -----------------------------------------------------------------------------
+
+        // --- Core Functions ---
+
+        /**
+         * Clears all output and shows the loading spinner.
+         */
+        function showLoading() {
+            prdContentDiv.innerHTML = '';
+            errorDiv.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+            generateButton.disabled = true;
+            generateButton.textContent = 'Generating...';
+        }
+
+        /**
+         * Hides the loading spinner and re-enables the button.
+         */
+        function hideLoading() {
+            loadingDiv.classList.add('hidden');
+            generateButton.disabled = false;
+            generateButton.textContent = 'Generate PRD';
+        }
+
+        /**
+         * Displays an error message to the user.
+         * @param {string} message The error message text.
+         */
+        function showError(message) {
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+            hideLoading();
+        }
+        
+        /**
+         * Renders the structured PRD JSON output into readable HTML sections.
+         * @param {Object} prdData The parsed JSON object from the model.
+         */
+        function renderPRD(prdData) {
+            prdContentDiv.innerHTML = `
+                <div class="border-b-2 border-blue-600 pb-2 mb-6">
+                    <h3 class="text-3xl font-bold text-gray-900">${prdData.title || 'Untitled Product Requirement Document'}</h3>
+                    <p class="text-lg text-gray-500 mt-1">Version 1.0 - Generated by AI</p>
+                </div>
+
+                ${Object.entries(prdData.sections).map(([key, content]) => `
+                    <section class="p-4 border-l-4 border-blue-400 bg-blue-50 rounded-r-lg">
+                        <h4 class="text-xl font-semibold text-blue-800 mb-2">${key.replace(/([A-Z])/g, ' $1').trim()}</h4>
+                        <p class="whitespace-pre-wrap">${content}</p>
+                    </section>
+                `).join('')}
+            `;
+        }
+
+        /**
+         * Handles the form submission and API call logic.
+         * @param {Event} e The submit event.
+         */
+        async function handleSubmit(e) {
+            e.preventDefault();
+            showLoading();
+
+            const prdInputs = {
+                productName: document.getElementById('product-name').value,
+                targetUser: document.getElementById('target-user').value,
+                problemStatement: document.getElementById('problem-statement').value,
+                successMetric: document.getElementById('success-metric').value,
+                keyFeatures: document.getElementById('key-features').value,
+                exclusions: document.getElementById('exclusions').value,
+            };
+
+            // 1. Define the required JSON structure (Schema) for the PRD
+            const prdSchema = {
+                type: "OBJECT",
+                properties: {
+                    title: {
+                        type: "STRING",
+                        description: "The official title for the Product Requirements Document."
+                    },
+                    sections: {
+                        type: "OBJECT",
+                        description: "A map of key PRD sections with generated content.",
+                        properties: {
+                            problemStatement: { type: "STRING" },
+                            targetAudience: { type: "STRING" },
+                            goalsAndMetrics: { type: "STRING" },
+                            detailedFeatures: { type: "STRING" },
+                            outOfScope: { type: "STRING" },
+                            successCriteria: { type: "STRING" }
+                        },
+                        propertyOrdering: [
+                            "problemStatement",
+                            "targetAudience",
+                            "goalsAndMetrics",
+                            "detailedFeatures",
+                            "outOfScope",
+                            "successCriteria"
+                        ]
+                    }
+                },
+                propertyOrdering: ["title", "sections"]
+            };
+
+            // 2. Define the System Instruction (The AI's Persona)
+            const systemPrompt = `You are a Senior Product Manager specializing in B2C SaaS. Your task is to transform the provided raw product inputs into a professional, clear, and actionable Product Requirements Document (PRD) draft. Ensure the tone is objective, technical, and goal-oriented. The output must be valid JSON following the provided schema, with concise language and no preamble.`;
+
+            // 3. Define the User Prompt (The Inputs)
+            const userQuery = `Generate a PRD for the following product feature based on the best practices of a high-growth startup. Use the following structured inputs:
+- PRODUCT NAME/FEATURE: ${prdInputs.productName}
+- PROBLEM STATEMENT: ${prdInputs.problemStatement}
+- TARGET USER: ${prdInputs.targetUser}
+- SUCCESS METRIC: ${prdInputs.successMetric}
+- KEY FEATURES/SCOPE: ${prdInputs.keyFeatures}
+- EXCLUSIONS/CONSTRAINTS: ${prdInputs.exclusions || 'None specified.'}
+`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: prdSchema
+                }
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API returned status ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!jsonText) {
+                    throw new Error("Model response was empty or malformed.");
+                }
+
+                const prdData = JSON.parse(jsonText);
+                renderPRD(prdData);
+                hideLoading();
+
+            } catch (error) {
+                console.error("PRD Generation Error:", error);
+                showError(`Failed to generate PRD. Please check the console for details. Error: ${error.message}`);
+            }
+        }
+
+        form.addEventListener('submit', handleSubmit);
+
+    </script>
+</body>
+</html>
